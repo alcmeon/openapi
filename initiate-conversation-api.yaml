@@ -286,6 +286,10 @@ components:
             Authentication templates can't be delivered to a BSUID: they are sent to the phone
             number Alcmeon knows for this BSUID (the user shared it with your business). If no
             phone number is known, the request is rejected with `recipient-requires-phone-number`.
+
+
+            See the [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/whatsapp-usernames-bsuid)
+            for details.
           example: "US.13491208655302741918"
         account_id:
           type: integer
@@ -680,7 +684,8 @@ paths:
       summary: Send a Whatsapp message using a template
       description: >
         Send a message using a predefined template to a specified user, identified by their phone
-        number or by their WhatsApp business-scoped user ID (BSUID).
+        number or by their WhatsApp business-scoped user ID (BSUID). To address users by BSUID, see the
+        [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/whatsapp-usernames-bsuid).
       requestBody:
         required: true
         content:
@@ -728,10 +733,12 @@ paths:
                   summary: to_user_bsuid is not a valid BSUID
                   value:
                     error: invalid-bsuid-format
+                    details: "Invalid BSUID format. Expect an ISO country code, a period and alphanumeric characters, for example US.13491208655302741918."
                 recipientRequiresPhoneNumber:
                   summary: Authentication template sent to a BSUID with no known phone number
                   value:
                     error: recipient-requires-phone-number
+                    details: "Authentication templates can't be sent to a BSUID. No phone number is known for this user: send to their phone number instead."
         '403':
           description: If the user you are trying to reach is not accessible due to an ongoing conversation
           content:
