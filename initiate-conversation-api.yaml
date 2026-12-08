@@ -288,7 +288,7 @@ components:
             phone number is known, the request is rejected with `recipient-requires-phone-number`.
 
 
-            See the [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/usernames-and-bsuid-migration-guided)
+            See the [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/usernames-and-bsuid-migration-guide)
             for details.
           example: "US.13491208655302741918"
         account_id:
@@ -685,7 +685,7 @@ paths:
       description: >
         Send a message using a predefined template to a specified user, identified by their phone
         number or by their WhatsApp business-scoped user ID (BSUID). To address users by BSUID, see the
-        [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/whatsapp-usernames-bsuid).
+        [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/usernames-and-bsuid-migration-guide).
       requestBody:
         required: true
         content:
