@@ -259,11 +259,34 @@ components:
 
     SendWhatsappMessageRequest:
       type: object
+      description: >
+        The recipient is given by `to_user_phone_number` or `to_user_bsuid`: at least one of the two
+        is required. When both are given, `to_user_bsuid` takes precedence: the message is sent to
+        the BSUID only and the phone number is ignored. The message joins the user's existing
+        conversation.
       properties:
         to_user_phone_number:
           type: string
-          description: Recipient's phone number
+          nullable: true
+          description: >
+            Recipient's phone number, prefixed by the country code, with or without `+`.
+            Required if `to_user_bsuid` is not given. `null` is treated like an absent field.
           example: "1234567890"
+        to_user_bsuid:
+          type: string
+          nullable: true
+          description: >
+            Recipient's WhatsApp business-scoped user ID (BSUID), as provided by Meta: an ISO country
+            code, optionally `.ENT` for a parent BSUID, then a dot and alphanumeric characters (for
+            example `US.13491208655302741918` or `US.ENT.11815799212886844830`). Use it to reach
+            users who don't share their phone number. Required if `to_user_phone_number` is not
+            given. `null` is treated like an absent field.
+
+
+            Authentication templates can't be delivered to a BSUID: they are sent to the phone
+            number Alcmeon knows for this BSUID (the user shared it with your business). If no
+            phone number is known, the request is rejected with `recipient-requires-phone-number`.
+          example: "US.13491208655302741918"
         account_id:
           type: integer
           description: ID of the WhatsApp account in Alcmeon
@@ -296,7 +319,6 @@ components:
           description: "If you want to force the message even if the user already has an ongoing conversation with the brand. For more details about blocking message when a user has an ongoing conversation, [check our documentation](https://help.alcmeon.ai/)"
           default: False
       required:
-        - to_user_phone_number
         - account_id
         - template_id
 
@@ -656,13 +678,34 @@ paths:
       tags:
         - Whatsapp
       summary: Send a Whatsapp message using a template
-      description: Send a message using a predefined template to a specified user's phone number.
+      description: >
+        Send a message using a predefined template to a specified user, identified by their phone
+        number or by their WhatsApp business-scoped user ID (BSUID).
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/SendWhatsappMessageRequest'
+            examples:
+              phoneNumber:
+                summary: Send to a phone number
+                value:
+                  account_id: 12345
+                  template_id: 98765
+                  to_user_phone_number: "1234567890"
+                  variables:
+                    body:
+                      name: "John"
+              bsuid:
+                summary: Send to a BSUID
+                value:
+                  account_id: 12345
+                  template_id: 98765
+                  to_user_bsuid: "US.13491208655302741918"
+                  variables:
+                    body:
+                      name: "John"
       responses:
         '200':
           description: Message sent successfully.
@@ -676,6 +719,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ResponseError'
+              examples:
+                recipientRequired:
+                  summary: Neither to_user_phone_number nor to_user_bsuid is given
+                  value:
+                    error: recipient-required
+                invalidBsuidFormat:
+                  summary: to_user_bsuid is not a valid BSUID
+                  value:
+                    error: invalid-bsuid-format
+                recipientRequiresPhoneNumber:
+                  summary: Authentication template sent to a BSUID with no known phone number
+                  value:
+                    error: recipient-requires-phone-number
         '403':
           description: If the user you are trying to reach is not accessible due to an ongoing conversation
           content:
