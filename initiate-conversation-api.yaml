@@ -288,7 +288,7 @@ components:
             phone number is known, the request is rejected with `recipient-requires-phone-number`.
 
 
-            See the [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/whatsapp-usernames-bsuid)
+            See the [WhatsApp usernames and BSUID guide](https://developers.alcmeon.com/docs/usernames-and-bsuid-migration-guided)
             for details.
           example: "US.13491208655302741918"
         account_id:
